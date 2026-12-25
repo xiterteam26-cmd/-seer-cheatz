@@ -1,0 +1,33 @@
+name: Build Seer Dylib
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Theos
+        uses: Randomblock1/theos-action@v1
+
+      - name: Build Dylib
+        run: make clean package
+
+      - name: Collect Files
+        run: |
+          mkdir -p output
+          find . -name "SeerChannelRedirect.dylib" -exec cp {} output/ \;
+          cp packages/*.deb output/ || true
+
+      - name: Upload Dylib
+        uses: actions/upload-artifact@v4
+        with:
+          name: Seer-Dylib
+          path: output/*
